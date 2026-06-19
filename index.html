@@ -197,7 +197,6 @@
             overflow-y: auto;
             padding: 30px;
             background-color: var(--bg-body);
-            /* Removed scroll-behavior smooth to avoid visual jumps */
         }
 
         .tab-panel {
@@ -693,13 +692,15 @@
                     <div class="grid-options" style="grid-template-columns: 1fr;">
                         <div class="checkbox-card">
                             <label class="checkbox-header">
-                                <input type="checkbox" id="latex_img_inspi" class="tracker" checked> 
+                                <!-- Vierge : Pas de "checked" -->
+                                <input type="checkbox" id="latex_img_inspi" class="tracker"> 
                                 <span>🖼️ Intégrer un grand cadre d'Image Inspirante (pour stimuler l'écriture)</span>
                             </label>
                         </div>
                         <div class="checkbox-card">
                             <label class="checkbox-header">
-                                <input type="checkbox" id="latex_img_deco" class="tracker" checked> 
+                                <!-- Vierge : Pas de "checked" -->
+                                <input type="checkbox" id="latex_img_deco" class="tracker"> 
                                 <span>🌿 Ajouter des cadres pour images décoratives du thème (placées logiquement pour embellir)</span>
                             </label>
                         </div>
@@ -715,13 +716,15 @@
                     <div class="grid-options" style="grid-template-columns: 1fr;">
                         <div class="checkbox-card">
                             <label class="checkbox-header">
-                                <input type="checkbox" id="word_emoji" class="tracker" checked> 
+                                <!-- Vierge : Pas de "checked" -->
+                                <input type="checkbox" id="word_emoji" class="tracker"> 
                                 <span>Autoriser l'utilisation d'émojis professionnels en guise d'icônes</span>
                             </label>
                         </div>
                         <div class="checkbox-card">
                             <label class="checkbox-header">
-                                <input type="checkbox" id="word_lignes" class="tracker" checked> 
+                                <!-- Vierge : Pas de "checked" -->
+                                <input type="checkbox" id="word_lignes" class="tracker"> 
                                 <span>Forcer l'IA à créer des lignes d'écriture (ex: _____________________)</span>
                             </label>
                         </div>
@@ -779,7 +782,8 @@
                             </div>
                             <div class="checkbox-card">
                                 <label class="checkbox-header">
-                                    <input type="radio" name="q_diff" value="Régulier (Niveau attendu de la classe)" class="tracker" checked> 
+                                    <!-- Vierge : Pas de "checked" -->
+                                    <input type="radio" name="q_diff" value="Régulier (Niveau attendu de la classe)" class="tracker"> 
                                     <span>Régulier</span>
                                 </label>
                             </div>
@@ -973,7 +977,7 @@
             const btnIndex = tabId.replace('tab', '') - 1;
             document.querySelectorAll('.tab-btn')[btnIndex].classList.add('active');
             
-            // Remarque: Le scrollTop=0 a été supprimé pour éviter le "saut" brutal et garantir une UI stable.
+            // UI Stable: aucun scrollTop=0 provoquant des sauts.
         }
 
         // --- GESTION CONDITIONS FORMAT ---
@@ -1038,10 +1042,11 @@
             else bar.style.backgroundColor = '#4CAF50';
         }
 
-        // --- SAUVEGARDE AUTOMATIQUE ABSOLUE (STATE LOCK) ---
+        // --- SAUVEGARDE AUTOMATIQUE ABSOLUE (STATE LOCK en Session) ---
         function autoSaveProject() {
             const data = getFormData();
-            localStorage.setItem('cahierEcrivainSave', JSON.stringify(data));
+            // Utilisation de sessionStorage (se vide à la fermeture de l'onglet) pour un départ vierge
+            sessionStorage.setItem('cahierEcrivainSave', JSON.stringify(data));
         }
 
         // Attacher listener à tous les champs tracker
@@ -1083,7 +1088,7 @@
                 });
             }
 
-            loadProject(); // Load auto-save
+            loadProject(); // Load auto-save de session
         });
 
         // --- GESTION DU PROMPT (LE CŒUR) ---
@@ -1312,7 +1317,7 @@
         }
 
         function loadProject() {
-            const saved = localStorage.getItem('cahierEcrivainSave');
+            const saved = sessionStorage.getItem('cahierEcrivainSave');
             if(saved) {
                 try {
                     setFormData(JSON.parse(saved));
@@ -1320,7 +1325,7 @@
             }
         }
 
-        // RESET COMPLET (UI + STORAGE)
+        // RESET COMPLET (UI + STORAGE SESSION)
         function resetForm() {
             if(confirm('Attention ! Êtes-vous sûr de vouloir effacer définitivement tous vos choix ?')) {
                 // Clear inputs
@@ -1336,8 +1341,8 @@
                 toggleFormat();
                 updateScore();
                 
-                // Vider localStorage
-                localStorage.removeItem('cahierEcrivainSave');
+                // Vider sessionStorage
+                sessionStorage.removeItem('cahierEcrivainSave');
                 
                 // Retour à l'accueil
                 openTab('tab1');
