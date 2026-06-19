@@ -4,6 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Générateur de Requêtes - Cahier de l'Écrivain</title>
+    <script>
+      if (typeof Babel !== 'undefined') {
+        Babel.registerPreset('react-classic', {
+          presets: [
+            [Babel.availablePresets['react'], { runtime: 'classic' }]
+          ]
+        });
+      }
+    </script>
     <style>
         :root {
             /* Palette de couleurs professionnelles et éducatives */
@@ -155,6 +164,11 @@
             transition: width 0.3s ease;
         }
 
+        .top-actions {
+            display: flex;
+            gap: 10px;
+        }
+
         .top-actions button {
             background: none;
             border: 1px solid var(--border-color);
@@ -171,13 +185,19 @@
             color: var(--text-main);
         }
 
+        .top-actions button.btn-danger:hover {
+            background-color: #ffebee;
+            color: #d32f2f;
+            border-color: #ffcdd2;
+        }
+
         /* PANELS */
         .panel-container {
             flex: 1;
             overflow-y: auto;
             padding: 30px;
             background-color: var(--bg-body);
-            scroll-behavior: smooth;
+            /* Removed scroll-behavior smooth to avoid visual jumps */
         }
 
         .tab-panel {
@@ -250,30 +270,22 @@
             min-height: 100px;
         }
 
-        .help-text {
-            display: block;
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            margin-top: 4px;
-        }
-
         /* CHECKBOXES & RADIOS */
         .grid-options {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-            gap: 12px;
+            gap: 15px;
             align-items: start;
         }
 
         .checkbox-card {
             border: 1px solid var(--border-color);
-            padding: 12px;
+            padding: 15px;
             border-radius: var(--radius);
-            cursor: pointer;
             transition: var(--transition);
             display: flex;
-            align-items: flex-start;
-            gap: 10px;
+            flex-direction: column;
+            align-items: stretch;
             background-color: var(--bg-panel);
         }
 
@@ -282,30 +294,39 @@
             background-color: rgba(42, 92, 130, 0.02);
         }
 
-        .checkbox-card input {
-            transform: scale(1.2);
-            cursor: pointer;
-        }
-
-        .checkbox-card.has-details {
-            flex-direction: column;
-            align-items: stretch;
-        }
-
         .checkbox-header {
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             gap: 10px;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 0;
+        }
+
+        .checkbox-header input {
+            transform: scale(1.2);
+            cursor: pointer;
+            margin-top: 3px;
+            flex-shrink: 0;
+        }
+        
+        .checkbox-header span {
+            line-height: 1.4;
         }
 
         .sub-input {
             display: none;
-            margin-top: 10px;
+            margin-top: 12px;
             width: 100%;
-            padding: 8px;
-            font-size: 0.85rem;
-            border: 1px dashed var(--border-color);
-            background: var(--bg-body);
+            padding: 12px;
+            font-size: 0.95rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background-color: var(--bg-body);
+        }
+        
+        .sub-input:focus {
+            background-color: #fff;
         }
 
         /* ALERTS / CALLOUTS */
@@ -344,7 +365,16 @@
             animation: fadeIn 0.4s ease;
         }
 
-        /* BUTTONS */
+        /* BUTTONS & WIZARD NAVIGATION */
+        .nav-actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
         .btn-main {
             background-color: var(--primary);
             color: white;
@@ -355,13 +385,12 @@
             border-radius: var(--radius);
             cursor: pointer;
             transition: var(--transition);
-            width: 100%;
             display: flex;
             justify-content: center;
             align-items: center;
             gap: 10px;
             box-shadow: 0 4px 6px rgba(42, 92, 130, 0.2);
-            margin-top: 30px;
+            flex: 1;
         }
 
         .btn-main:hover {
@@ -381,6 +410,20 @@
             transition: var(--transition);
         }
         .btn-secondary:hover { background-color: var(--secondary-dark); }
+        
+        .nav-actions .btn-secondary {
+            background-color: #e0e0e0;
+            color: #333;
+            padding: 15px 25px;
+            font-size: 1.05rem;
+            border-radius: var(--radius);
+            box-shadow: none;
+            flex: 0 0 auto;
+        }
+        .nav-actions .btn-secondary:hover {
+            background-color: #d5d5d5;
+            transform: translateY(-2px);
+        }
 
         /* IDEA BANK */
         .idea-generator {
@@ -455,6 +498,8 @@
             .tab-btn.active { border-left: none; border-bottom-color: var(--secondary); }
             .form-row { grid-template-columns: 1fr; }
             .topbar { padding: 0 15px; flex-wrap: wrap; height: auto; padding: 10px; gap: 10px; justify-content: center;}
+            .nav-actions { flex-direction: column-reverse; }
+            .nav-actions .btn-secondary, .nav-actions .btn-main { width: 100%; }
         }
 
         /* PRINT STYLES (For PDF export) */
@@ -462,7 +507,7 @@
             body * { visibility: hidden; }
             #tab8, #tab8 * { visibility: visible; }
             #tab8 { position: absolute; left: 0; top: 0; width: 100%; padding: 0; margin: 0; box-shadow: none; }
-            .output-toolbar, h2, .btn-main { display: none; }
+            .output-toolbar, h2, .nav-actions, .topbar, .sidebar, .callout { display: none !important; }
             #prompt-output { 
                 height: auto; 
                 overflow: visible; 
@@ -509,11 +554,10 @@
                 </div>
             </div>
             <div class="top-actions">
-                <button onclick="saveProject()">💾 Sauvegarder</button>
                 <button onclick="exportJSON()">⬇️ Export JSON</button>
                 <input type="file" id="import-file" style="display:none" accept=".json" onchange="importJSON(event)">
                 <button onclick="document.getElementById('import-file').click()">⬆️ Import JSON</button>
-                <button onclick="resetForm()">🔄 Nouveau</button>
+                <button class="btn-danger" onclick="resetForm()">🗑️ Effacer les choix</button>
             </div>
         </header>
 
@@ -574,7 +618,10 @@
                     <label>Durée estimée de l'activité</label>
                     <input type="text" id="i_duree" class="tracker" placeholder="ex: 30 minutes, 2 périodes...">
                 </div>
-                <button class="btn-main" onclick="openTab('tab2')">Suivant ➔</button>
+                
+                <div class="nav-actions" style="justify-content: flex-end;">
+                    <button class="btn-main" onclick="openTab('tab2')">Suivant ➔</button>
+                </div>
             </section>
 
             <!-- ONGLET 2 : Type de fiche -->
@@ -583,7 +630,11 @@
                 <div class="grid-options" id="grid-types">
                     <!-- Généré en JS -->
                 </div>
-                <button class="btn-main" onclick="openTab('tab3')">Suivant ➔</button>
+                
+                <div class="nav-actions">
+                    <button class="btn-secondary" onclick="openTab('tab1')">⬅ Précédent</button>
+                    <button class="btn-main" onclick="openTab('tab3')">Suivant ➔</button>
+                </div>
             </section>
 
             <!-- ONGLET 3 : Contenu -->
@@ -593,7 +644,11 @@
                 <div class="grid-options" id="grid-contenu">
                     <!-- Généré en JS -->
                 </div>
-                <button class="btn-main" onclick="openTab('tab4')">Suivant ➔</button>
+                
+                <div class="nav-actions">
+                    <button class="btn-secondary" onclick="openTab('tab2')">⬅ Précédent</button>
+                    <button class="btn-main" onclick="openTab('tab4')">Suivant ➔</button>
+                </div>
             </section>
 
             <!-- ONGLET 4 : Style Visuel -->
@@ -606,7 +661,11 @@
                     <label>Ambiance visuelle souhaitée (mots-clés)</label>
                     <input type="text" id="i_ambiance" class="tracker" placeholder="ex: Couleurs pastel, effrayant mais mignon, scientifique et précis...">
                 </div>
-                <button class="btn-main" onclick="openTab('tab5')">Suivant ➔</button>
+                
+                <div class="nav-actions">
+                    <button class="btn-secondary" onclick="openTab('tab3')">⬅ Précédent</button>
+                    <button class="btn-main" onclick="openTab('tab5')">Suivant ➔</button>
+                </div>
             </section>
 
             <!-- ONGLET 5 : Format de Sortie -->
@@ -614,11 +673,11 @@
                 <h2>5. Format de Sortie pour la future fiche</h2>
                 
                 <div class="form-group" style="display:flex; gap: 30px; margin-bottom: 20px;">
-                    <label style="font-size: 1.1rem; cursor: pointer;">
+                    <label style="font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; gap: 8px;">
                         <input type="radio" name="format_sortie" value="latex" onchange="toggleFormat()" class="tracker"> 
                         📄 Fiche PDF Téléchargeable (Générée via LaTeX)
                     </label>
-                    <label style="font-size: 1.1rem; cursor: pointer;">
+                    <label style="font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; gap: 8px;">
                         <input type="radio" name="format_sortie" value="word" onchange="toggleFormat()" class="tracker"> 
                         📄 Fiche Word / Google Docs (Texte)
                     </label>
@@ -631,15 +690,19 @@
                         La requête finale demandera à l'IA de générer un véritable fichier LaTeX. L'interface créera alors un PDF avec un bouton de téléchargement.
                     </div>
                     
-                    <div class="form-row" style="grid-template-columns: 1fr;">
-                        <label class="checkbox-card">
-                            <input type="checkbox" id="latex_img_inspi" class="tracker" checked> 
-                            🖼️ Intégrer un grand cadre d'Image Inspirante (pour stimuler l'écriture)
-                        </label>
-                        <label class="checkbox-card">
-                            <input type="checkbox" id="latex_img_deco" class="tracker" checked> 
-                            🌿 Ajouter des cadres pour images décoratives du thème (placées logiquement pour embellir)
-                        </label>
+                    <div class="grid-options" style="grid-template-columns: 1fr;">
+                        <div class="checkbox-card">
+                            <label class="checkbox-header">
+                                <input type="checkbox" id="latex_img_inspi" class="tracker" checked> 
+                                <span>🖼️ Intégrer un grand cadre d'Image Inspirante (pour stimuler l'écriture)</span>
+                            </label>
+                        </div>
+                        <div class="checkbox-card">
+                            <label class="checkbox-header">
+                                <input type="checkbox" id="latex_img_deco" class="tracker" checked> 
+                                <span>🌿 Ajouter des cadres pour images décoratives du thème (placées logiquement pour embellir)</span>
+                            </label>
+                        </div>
                     </div>
                 </div>
 
@@ -647,19 +710,28 @@
                 <div id="section-word" class="conditional-section">
                     <h3 style="color:var(--primary); margin-bottom: 15px;">Paramètres d'export Word / Docs</h3>
                     <div class="callout warning">
-                        <strong>Règles de formatage injectées :</strong> Le système ordonnera à l'IA d'utiliser UNIQUEMENT du HTML brut avec des tableaux à cellule unique pour assurer un copier-coller parfait vers Word/Google Docs, sans code parasite, sans div, sans CSS externe.
+                        <strong>Règles de formatage injectées :</strong> Le système exigera de l'IA une structure 100% stable en tableaux HTML pour garantir le copier-coller parfait.
                     </div>
-                    <label class="checkbox-card" style="margin-bottom: 10px;">
-                        <input type="checkbox" id="word_emoji" checked> 
-                        Autoriser l'utilisation d'émojis professionnels en guise d'icônes
-                    </label>
-                    <label class="checkbox-card">
-                        <input type="checkbox" id="word_lignes" checked> 
-                        Forcer l'IA à créer des lignes d'écriture (ex: _____________________)
-                    </label>
+                    <div class="grid-options" style="grid-template-columns: 1fr;">
+                        <div class="checkbox-card">
+                            <label class="checkbox-header">
+                                <input type="checkbox" id="word_emoji" class="tracker" checked> 
+                                <span>Autoriser l'utilisation d'émojis professionnels en guise d'icônes</span>
+                            </label>
+                        </div>
+                        <div class="checkbox-card">
+                            <label class="checkbox-header">
+                                <input type="checkbox" id="word_lignes" class="tracker" checked> 
+                                <span>Forcer l'IA à créer des lignes d'écriture (ex: _____________________)</span>
+                            </label>
+                        </div>
+                    </div>
                 </div>
 
-                <button class="btn-main" onclick="openTab('tab6')">Suivant ➔</button>
+                <div class="nav-actions">
+                    <button class="btn-secondary" onclick="openTab('tab4')">⬅ Précédent</button>
+                    <button class="btn-main" onclick="openTab('tab6')">Suivant ➔</button>
+                </div>
             </section>
 
             <!-- ONGLET 6 : Qualité -->
@@ -669,36 +741,75 @@
                     <div class="form-group">
                         <label>Niveau de guidage de l'élève</label>
                         <div class="grid-options" style="grid-template-columns: 1fr;">
-                            <label class="checkbox-card"><input type="radio" name="q_guidage" value="Faible (L'élève est autonome)" class="tracker"> Faible (Autonomie)</label>
-                            <label class="checkbox-card"><input type="radio" name="q_guidage" value="Moyen (Des pistes sont fournies)" class="tracker"> Moyen (Pistes fournies)</label>
-                            <label class="checkbox-card"><input type="radio" name="q_guidage" value="Élevé (L'élève est guidé pas à pas)" class="tracker"> Élevé (Pas à pas)</label>
-                            <label class="checkbox-card has-details">
-                                <div class="checkbox-header">
+                            <div class="checkbox-card">
+                                <label class="checkbox-header">
+                                    <input type="radio" name="q_guidage" value="Faible (L'élève est autonome)" class="tracker"> 
+                                    <span>Faible (Autonomie)</span>
+                                </label>
+                            </div>
+                            <div class="checkbox-card">
+                                <label class="checkbox-header">
+                                    <input type="radio" name="q_guidage" value="Moyen (Des pistes sont fournies)" class="tracker"> 
+                                    <span>Moyen (Pistes fournies)</span>
+                                </label>
+                            </div>
+                            <div class="checkbox-card">
+                                <label class="checkbox-header">
+                                    <input type="radio" name="q_guidage" value="Élevé (L'élève est guidé pas à pas)" class="tracker"> 
+                                    <span>Élevé (Pas à pas)</span>
+                                </label>
+                            </div>
+                            <div class="checkbox-card has-details">
+                                <label class="checkbox-header">
                                     <input type="radio" name="q_guidage" value="Autre" id="q_guidage_autre" class="tracker"> 
                                     <span>Autre...</span>
-                                </div>
+                                </label>
                                 <input type="text" class="sub-input tracker" id="q_guidage_autre_text" placeholder="Précisez le niveau de guidage...">
-                            </label>
+                            </div>
                         </div>
                     </div>
                     <div class="form-group">
                         <label>Niveau de difficulté (Différenciation)</label>
                         <div class="grid-options" style="grid-template-columns: 1fr;">
-                            <label class="checkbox-card"><input type="radio" name="q_diff" value="Facile (Adapté pour les élèves en difficulté)" class="tracker"> Facile</label>
-                            <label class="checkbox-card"><input type="radio" name="q_diff" value="Régulier (Niveau attendu de la classe)" class="tracker" checked> Régulier</label>
-                            <label class="checkbox-card"><input type="radio" name="q_diff" value="Enrichi (Pour les élèves rapides)" class="tracker"> Enrichi</label>
-                            <label class="checkbox-card"><input type="radio" name="q_diff" value="Expert (Défi de haut niveau)" class="tracker"> Expert</label>
-                            <label class="checkbox-card has-details">
-                                <div class="checkbox-header">
+                            <div class="checkbox-card">
+                                <label class="checkbox-header">
+                                    <input type="radio" name="q_diff" value="Facile (Adapté pour les élèves en difficulté)" class="tracker"> 
+                                    <span>Facile</span>
+                                </label>
+                            </div>
+                            <div class="checkbox-card">
+                                <label class="checkbox-header">
+                                    <input type="radio" name="q_diff" value="Régulier (Niveau attendu de la classe)" class="tracker" checked> 
+                                    <span>Régulier</span>
+                                </label>
+                            </div>
+                            <div class="checkbox-card">
+                                <label class="checkbox-header">
+                                    <input type="radio" name="q_diff" value="Enrichi (Pour les élèves rapides)" class="tracker"> 
+                                    <span>Enrichi</span>
+                                </label>
+                            </div>
+                            <div class="checkbox-card">
+                                <label class="checkbox-header">
+                                    <input type="radio" name="q_diff" value="Expert (Défi de haut niveau)" class="tracker"> 
+                                    <span>Expert</span>
+                                </label>
+                            </div>
+                            <div class="checkbox-card has-details">
+                                <label class="checkbox-header">
                                     <input type="radio" name="q_diff" value="Autre" id="q_diff_autre" class="tracker"> 
                                     <span>Autre...</span>
-                                </div>
+                                </label>
                                 <input type="text" class="sub-input tracker" id="q_diff_autre_text" placeholder="Précisez le niveau de difficulté...">
-                            </label>
+                            </div>
                         </div>
                     </div>
                 </div>
-                <button class="btn-main" onclick="openTab('tab7')">Suivant ➔</button>
+                
+                <div class="nav-actions">
+                    <button class="btn-secondary" onclick="openTab('tab5')">⬅ Précédent</button>
+                    <button class="btn-main" onclick="openTab('tab7')">Suivant ➔</button>
+                </div>
             </section>
 
             <!-- ONGLET 7 : Banque d'idées -->
@@ -709,7 +820,7 @@
                 <div class="idea-bank-grid">
                     <div class="form-group">
                         <label>Catégorie</label>
-                        <select id="idea-category">
+                        <select id="idea-category" class="tracker">
                             <option value="personnages">🧑 Personnages</option>
                             <option value="lieux">🏰 Lieux</option>
                             <option value="objets">🔑 Objets mystérieux</option>
@@ -730,10 +841,13 @@
 
                 <div style="display:flex; gap:10px;">
                     <button class="btn-secondary" style="background:#2A5C82; flex:1;" onclick="injectIdea()">+ Ajouter à la description</button>
-                    <button class="btn-secondary" style="background:#d32f2f;" onclick="clearIdea()">🗑️ Effacer</button>
+                    <button class="btn-secondary" style="background:#d32f2f;" onclick="clearIdea()">🗑️ Effacer l'idée</button>
                 </div>
                 
-                <button class="btn-main" onclick="openTab('tab8')">Terminer & Générer ➔</button>
+                <div class="nav-actions">
+                    <button class="btn-secondary" onclick="openTab('tab6')">⬅ Précédent</button>
+                    <button class="btn-main" style="background-color: var(--accent);" onclick="openTab('tab8')">Terminer & Générer ➔</button>
+                </div>
             </section>
 
             <!-- ONGLET 8 : Génération -->
@@ -754,6 +868,10 @@
                         <button onclick="window.print()">🖨️ Exporter PDF / Imprimer</button>
                     </div>
                     <textarea id="prompt-output" readonly placeholder="Votre prompt professionnel d'ingénierie apparaîtra ici..."></textarea>
+                </div>
+                
+                <div class="nav-actions">
+                    <button class="btn-secondary" onclick="openTab('tab7')">⬅ Précédent</button>
                 </div>
             </section>
 
@@ -784,20 +902,20 @@
             const container = document.getElementById(containerId);
             array.forEach(item => {
                 const id = groupName + '_' + item.replace(/\s+/g, '-').toLowerCase();
-                const label = document.createElement('label');
-                label.className = 'checkbox-card' + (addDetails ? ' has-details' : '');
+                const card = document.createElement('div');
+                card.className = 'checkbox-card' + (addDetails ? ' has-details' : '');
                 
-                let innerHTML = `<div class="checkbox-header">
+                let innerHTML = `<label class="checkbox-header">
                     <input type="checkbox" name="${groupName}" value="${item}" id="${id}" class="tracker"> 
                     <span>${item}</span>
-                </div>`;
+                </label>`;
                 
                 if(addDetails) {
                     innerHTML += `<input type="text" class="sub-input tracker" id="${id}_details" placeholder="Consignes IA spécifiques (optionnel)...">`;
                 }
                 
-                label.innerHTML = innerHTML;
-                container.appendChild(label);
+                card.innerHTML = innerHTML;
+                container.appendChild(card);
 
                 // Event listener pour afficher/masquer le champ details
                 if(addDetails) {
@@ -806,7 +924,6 @@
                         const input = document.getElementById(id + '_details');
                         cb.addEventListener('change', () => {
                             input.style.display = cb.checked ? 'block' : 'none';
-                            updateScore();
                         });
                     }, 0);
                 }
@@ -814,22 +931,22 @@
 
             // ADD OPTION "AUTRE" DYNAMICALLY
             const autreId = groupName + '_autre';
-            const autreLabel = document.createElement('label');
-            autreLabel.className = 'checkbox-card has-details';
+            const autreCard = document.createElement('div');
+            autreCard.className = 'checkbox-card has-details';
             
-            let autreHTML = `<div class="checkbox-header">
+            let autreHTML = `<label class="checkbox-header">
                 <input type="checkbox" name="${groupName}" value="Autre" id="${autreId}" class="tracker"> 
                 <span>Autre...</span>
-            </div>`;
+            </label>`;
             
-            autreHTML += `<input type="text" class="sub-input tracker" id="${autreId}_text" placeholder="Précisez votre choix..." style="margin-bottom: ${addDetails ? '8px' : '0'};">`;
+            autreHTML += `<input type="text" class="sub-input tracker" id="${autreId}_text" placeholder="Précisez votre choix...">`;
             
             if(addDetails) {
                 autreHTML += `<input type="text" class="sub-input tracker" id="${autreId}_details" placeholder="Consignes IA spécifiques (optionnel)...">`;
             }
             
-            autreLabel.innerHTML = autreHTML;
-            container.appendChild(autreLabel);
+            autreCard.innerHTML = autreHTML;
+            container.appendChild(autreCard);
 
             setTimeout(() => {
                 const cb = document.getElementById(autreId);
@@ -838,7 +955,6 @@
                 cb.addEventListener('change', () => {
                     textInput.style.display = cb.checked ? 'block' : 'none';
                     if (detailsInput) detailsInput.style.display = cb.checked ? 'block' : 'none';
-                    updateScore();
                 });
             }, 0);
         }
@@ -847,7 +963,7 @@
         generateCheckboxes(contenusPeda, 'grid-contenu', 'contenu', true);
         generateCheckboxes(stylesVisuels, 'grid-styles', 'style');
 
-        // --- GESTION DES ONGLETS ---
+        // --- GESTION DES ONGLETS (WIZARD CONTRÔLÉ) ---
         function openTab(tabId) {
             document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -857,8 +973,7 @@
             const btnIndex = tabId.replace('tab', '') - 1;
             document.querySelectorAll('.tab-btn')[btnIndex].classList.add('active');
             
-            // Scroll en haut
-            document.getElementById('form-container').scrollTop = 0;
+            // Remarque: Le scrollTop=0 a été supprimé pour éviter le "saut" brutal et garantir une UI stable.
         }
 
         // --- GESTION CONDITIONS FORMAT ---
@@ -872,7 +987,6 @@
             
             if(val === 'latex' && sectionLatex) sectionLatex.classList.add('active');
             if(val === 'word' && sectionWord) sectionWord.classList.add('active');
-            updateScore();
         }
 
         // --- BANQUE D'IDÉES ---
@@ -891,6 +1005,7 @@
             descField.value += (descField.value.length > 0 ? "\n\n" : "") + "Élément imposé : " + lastGeneratedIdea;
             openTab('tab1'); // Ramener à l'onglet 1 pour voir l'ajout
             updateScore();
+            autoSaveProject();
         }
 
         function clearIdea() {
@@ -923,11 +1038,18 @@
             else bar.style.backgroundColor = '#4CAF50';
         }
 
+        // --- SAUVEGARDE AUTOMATIQUE ABSOLUE (STATE LOCK) ---
+        function autoSaveProject() {
+            const data = getFormData();
+            localStorage.setItem('cahierEcrivainSave', JSON.stringify(data));
+        }
+
         // Attacher listener à tous les champs tracker
         document.addEventListener('DOMContentLoaded', () => {
             document.querySelectorAll('.tracker').forEach(el => {
-                el.addEventListener('input', updateScore);
-                el.addEventListener('change', updateScore);
+                // Tracking score + Sauvegarde automatique stricte à chaque frappe/clic
+                el.addEventListener('input', () => { updateScore(); autoSaveProject(); });
+                el.addEventListener('change', () => { updateScore(); autoSaveProject(); });
             });
 
             // Listeners for static "Autre" checkboxes/radios
@@ -1050,26 +1172,28 @@
                 prompt += `- Le ton doit être adapté aux élèves, engageant, clair et motivant.\n\n`;
             }
 
-            // 5. RÈGLES DE FORMATAGE (Le plus important)
+            // 5. RÈGLES DE FORMATAGE STRICTES
             prompt += `**6. CONTRAINTES DE FORMATAGE ET DE SORTIE (CRITIQUE)**\n`;
+            prompt += `MÉTA-CONSIGNE ABSOLUE (LIGNES D'ÉCRITURE) : Il est STRICTEMENT INTERDIT de générer des lignes au format "trottoir" (lignes d'apprentissage avec une ligne pointillée au milieu). Si vous devez prévoir des zones d'écriture, ce doit être des lignes simples et régulières, avec TOUJOURS exactement le même espace entre chaque ligne.\n\n`;
             
             if(format === 'word') {
-                prompt += `🚨 FORMAT TEXTE/DOC STRICTEMENT EXIGÉ 🚨\n`;
-                prompt += `1. NE GÉNÈRE AUCUN BLOC DE CODE (pas de markdown \`\`\`html). Le résultat doit être affiché en texte riche directement dans ta réponse.\n`;
-                prompt += `2. STRUCTURE : Utilise du texte mis en forme (Gras, Titres H1/H2, Puces).\n`;
-                prompt += `3. ENCADRÉS : Pour simuler des encadrés ou des zones de travail (Banque de mots, brouillon, consignes), utilise UNIQUEMENT des tableaux HTML à CELLULE UNIQUE (Ex: <table><tr><td style="border:1px solid black; padding:10px;">Contenu</td></tr></table>).\n`;
-                prompt += `4. INTERDICTIONS : Aucun <div> décoratif, aucun CSS complexe ou externe, aucun tableau imbriqué, aucun script. Le but est un copier-coller sans perte vers Microsoft Word.\n`;
-                prompt += `5. LISIBILITÉ : Un tableau = Une idée pédagogique ou un espace de travail.\n`;
+                prompt += `🚨 FORMAT TEXTE/DOC STRICTEMENT EXIGÉ (COPIE-COLLAGE PARFAIT) 🚨\n`;
+                prompt += `MÉTA-CONSIGNE VISUELLE — CONTRÔLE TOTAL DU RENDU :\n`;
+                prompt += `1. Le résultat NE DOIT JAMAIS être placé dans un bloc de code (pas de markdown \`\`\`html). Le HTML doit être affiché et rendu directement dans ton message.\n`;
+                prompt += `2. TOUS LES ENCADRÉS du résultat doivent être UNIQUEMENT construits avec des tableaux HTML à cellule unique (<table><tr><td>...</td></tr></table>).\n`;
+                prompt += `3. INTERDICTION ABSOLUE d'utiliser des balises <div> pour la décoration ou les encadrés.\n`;
+                prompt += `4. Interdiction d'utiliser des tableaux complexes ou des tableaux imbriqués (nested tables).\n`;
+                prompt += `5. RÈGLE ABSOLUE : 1 tableau = 1 idée pédagogique (ex: 1 tableau pour la consigne, 1 tableau pour la banque de mots, 1 tableau vide pour l'espace d'écriture).\n`;
                 
                 if(document.getElementById('word_emoji')?.checked) prompt += `6. Utilise des émojis professionnels pour illustrer les titres et aérer le document.\n`;
-                if(document.getElementById('word_lignes')?.checked) prompt += `7. Si l'élève doit écrire, génère des lignes d'écriture claires en utilisant des tirets du bas (ex: _________________________________________).\n`;
+                if(document.getElementById('word_lignes')?.checked) prompt += `7. Si l'élève doit écrire, génère des lignes d'écriture simples et régulières en utilisant des tirets du bas à l'intérieur d'un tableau (ex: _________________________________________).\n`;
             } 
             else if(format === 'latex') {
                 prompt += `🚨 FORMAT PDF / LATEX STRICTEMENT EXIGÉ 🚨\n`;
                 prompt += `Je peux générer la fiche au format LaTeX. L'interface créera automatiquement un PDF que vous pourrez télécharger. Le design sera plus sobre que le HTML (pas de couleurs vives ni d'icônes complexes), mais il contiendra tous les éléments de votre demande.\n\n`;
                 prompt += `**RÈGLES POUR LE LATEX :**\n`;
                 prompt += `1. Code un fichier .tex COMPLET, autonome et compilable (avec \\documentclass, préambule et bloc document).\n`;
-                prompt += `2. Assure-toi de ménager de grands espaces de rédaction pour l'élève (lignes pointillées ou grands encadrés vides).\n`;
+                prompt += `2. Assure-toi de ménager de grands espaces de rédaction pour l'élève (lignes simples régulières ou grands encadrés vides).\n`;
                 
                 if(document.getElementById('latex_img_inspi')?.checked) {
                     prompt += `3. [CONSIGNE STRICTE - IMAGE] : Prépare un grand espace bien visible (ex: \\framebox ou placeholder) destiné à recevoir une IMAGE QUI INSPIRE. Elle doit lancer le projet d'écriture.\n`;
@@ -1079,7 +1203,8 @@
                 }
             }
 
-            document.getElementById('prompt-output').value = prompt;
+            const outputField = document.getElementById('prompt-output');
+            outputField.value = prompt;
             
             // Animation flash
             const btn = document.querySelector('button[onclick="buildPrompt()"]');
@@ -1090,6 +1215,8 @@
                 btn.innerText = originalText;
                 btn.style.backgroundColor = "var(--accent)";
             }, 2000);
+            
+            autoSaveProject(); // Enregistre la requête générée dans l'état
         }
 
         // --- EXPORTATIONS ---
@@ -1098,22 +1225,16 @@
             const text = textArea.value;
             if(!text) return alert('Veuillez générer la requête d\'abord.');
             
-            // Sélectionner le texte pour la méthode execCommand
             textArea.select();
-            textArea.setSelectionRange(0, 99999); // Compatibilité pour les appareils mobiles
+            textArea.setSelectionRange(0, 99999); 
             
             try {
-                // Utilise execCommand('copy') qui n'est pas bloqué par la politique de permissions de l'iFrame
                 document.execCommand('copy');
                 alert("Copié dans le presse-papier !");
             } catch (err) {
                 alert("Échec de la copie automatique. Veuillez utiliser Ctrl+C ou Cmd+C.");
             }
-            
-            // Retirer la sélection pour garder une interface propre
-            if (window.getSelection) {
-                window.getSelection().removeAllRanges();
-            }
+            if (window.getSelection) window.getSelection().removeAllRanges();
         }
 
         function downloadTXT() {
@@ -1132,7 +1253,6 @@
             const text = document.getElementById('prompt-output').value;
             if(!text) return alert('Veuillez générer la requête d\'abord.');
             
-            // Format HTML pour MS Word
             const htmlContent = `
             <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
             <head><meta charset='utf-8'><title>Prompt Document</title></head>
@@ -1150,18 +1270,15 @@
             URL.revokeObjectURL(url);
         }
 
-        // --- SAUVEGARDE & IMPORT/EXPORT (Bonus) ---
+        // --- IMPORT / EXPORT DATA ---
         function getFormData() {
             const data = { trackers: {}, radios: {}, checkboxes: {} };
-            // Text/Select
             document.querySelectorAll('input[type="text"].tracker, textarea.tracker, select.tracker').forEach(el => {
                 data.trackers[el.id] = el.value;
             });
-            // Radios
             document.querySelectorAll('input[type="radio"].tracker:checked').forEach(el => {
                 data.radios[el.name] = el.value;
             });
-            // Checkboxes
             document.querySelectorAll('input[type="checkbox"].tracker').forEach(el => {
                 data.checkboxes[el.id] = el.checked;
             });
@@ -1186,19 +1303,12 @@
                     const cb = document.getElementById(id);
                     if(cb) {
                         cb.checked = data.checkboxes[id];
-                        // Déclencher l'event change pour afficher les champs details
                         cb.dispatchEvent(new Event('change'));
                     }
                 }
             }
             toggleFormat();
             updateScore();
-        }
-
-        function saveProject() {
-            const data = getFormData();
-            localStorage.setItem('cahierEcrivainSave', JSON.stringify(data));
-            alert('Projet sauvegardé localement !');
         }
 
         function loadProject() {
@@ -1210,8 +1320,10 @@
             }
         }
 
+        // RESET COMPLET (UI + STORAGE)
         function resetForm() {
-            if(confirm('Êtes-vous sûr de vouloir tout effacer ?')) {
+            if(confirm('Attention ! Êtes-vous sûr de vouloir effacer définitivement tous vos choix ?')) {
+                // Clear inputs
                 document.querySelectorAll('input[type="text"], textarea, select').forEach(el => el.value = '');
                 document.querySelectorAll('input[type="checkbox"]').forEach(el => {
                     el.checked = false;
@@ -1219,8 +1331,15 @@
                 });
                 document.querySelectorAll('input[type="radio"]').forEach(el => el.checked = false);
                 document.getElementById('prompt-output').value = '';
+                
+                // Clear format & score
                 toggleFormat();
                 updateScore();
+                
+                // Vider localStorage
+                localStorage.removeItem('cahierEcrivainSave');
+                
+                // Retour à l'accueil
                 openTab('tab1');
             }
         }
@@ -1244,6 +1363,7 @@
                 try {
                     const data = JSON.parse(e.target.result);
                     setFormData(data);
+                    autoSaveProject(); // Enregistrer la donnée importée dans l'état local
                     alert("Projet importé avec succès !");
                 } catch(err) {
                     alert("Erreur lors de la lecture du fichier JSON.");
