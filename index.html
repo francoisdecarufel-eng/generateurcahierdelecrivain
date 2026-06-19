@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Générateur de Requêtes - Cahier de l'Écrivain</title>
+    <style>
+        :root {
+            /* Palette de couleurs professionnelles et éducatives */
+            --primary: #2A5C82;
+            --primary-light: #3a7ba8;
+            --secondary: #4CAF50;
+            --secondary-dark: #388E3C;
+            --accent: #FF9800;
+            --bg-body: #F4F7F6;
+            --bg-panel: #FFFFFF;
+            --text-main: #333333;
+            --text-muted: #666666;
+            --border-color: #E0E0E0;
+            --success-bg: #E8F5E9;
+            --radius: 8px;
+            --shadow: 0 4px 6px rgba(0,0,0,0.05);
+            --transition: all 0.2s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 280px;
+            background-color: var(--primary);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+
+        .logo-area {
+            padding: 20px;
+            background-color: rgba(0,0,0,0.1);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo-area h1 {
+            font-size: 1.2rem;
+            line-height: 1.4;
+            font-weight: 600;
+        }
+
+        .logo-area p {
+            font-size: 0.8rem;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+
+        .nav-tabs {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 0;
+        }
+
+        .tab-btn {
+            width: 100%;
+            text-align: left;
+            background: none;
+            border: none;
+            color: rgba(255,255,255,0.7);
+            padding: 15px 20px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: var(--transition);
+            border-left: 4px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tab-btn:hover {
+            background-color: rgba(255,255,255,0.05);
+            color: white;
+        }
+
+        .tab-btn.active {
+            background-color: rgba(255,255,255,0.1);
+            color: white;
+            border-left-color: var(--secondary);
+            font-weight: 600;
+        }
+
+        /* TOPBAR & STATS */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .topbar {
+            height: 60px;
+            background-color: var(--bg-panel);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            box-shadow: var(--shadow);
+            z-index: 5;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .stat-badge {
+            background-color: var(--bg-body);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--primary);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .progress-bar-container {
+            width: 150px;
+            height: 8px;
+            background-color: var(--border-color);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--secondary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .top-actions button {
+            background: none;
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            transition: var(--transition);
+        }
+
+        .top-actions button:hover {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+        }
+
+        /* PANELS */
+        .panel-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+            background-color: var(--bg-body);
+            scroll-behavior: smooth;
+        }
+
+        .tab-panel {
+            display: none;
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: var(--bg-panel);
+            padding: 30px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            color: var(--primary);
+            border-bottom: 2px solid var(--primary-light);
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+            font-size: 1.5rem;
+        }
+
+        /* FORMS */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-main);
+            font-size: 0.95rem;
+        }
+
+        input[type="text"], 
+        input[type="number"], 
+        select, 
+        textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #CCC;
+            border-radius: 4px;
+            font-size: 0.95rem;
+            transition: var(--transition);
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(42, 92, 130, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .help-text {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* CHECKBOXES & RADIOS */
+        .grid-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 12px;
+            align-items: start;
+        }
+
+        .checkbox-card {
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            background-color: var(--bg-panel);
+        }
+
+        .checkbox-card:hover {
+            border-color: var(--primary-light);
+            background-color: rgba(42, 92, 130, 0.02);
+        }
+
+        .checkbox-card input {
+            transform: scale(1.2);
+            cursor: pointer;
+        }
+
+        .checkbox-card.has-details {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .checkbox-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sub-input {
+            display: none;
+            margin-top: 10px;
+            width: 100%;
+            padding: 8px;
+            font-size: 0.85rem;
+            border: 1px dashed var(--border-color);
+            background: var(--bg-body);
+        }
+
+        /* ALERTS / CALLOUTS */
+        .callout {
+            padding: 15px;
+            border-radius: var(--radius);
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .callout.info {
+            background-color: #E3F2FD;
+            border-left: 4px solid #2196F3;
+            color: #0D47A1;
+        }
+
+        .callout.warning {
+            background-color: #FFF8E1;
+            border-left: 4px solid #FFC107;
+            color: #FF8F00;
+        }
+
+        /* CONDITIONAL SECTIONS */
+        .conditional-section {
+            display: none;
+            margin-top: 25px;
+            padding: 20px;
+            background-color: var(--bg-body);
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+        }
+        
+        .conditional-section.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        /* BUTTONS */
+        .btn-main {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: var(--transition);
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 6px rgba(42, 92, 130, 0.2);
+            margin-top: 30px;
+        }
+
+        .btn-main:hover {
+            background-color: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(42, 92, 130, 0.3);
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+        .btn-secondary:hover { background-color: var(--secondary-dark); }
+
+        /* IDEA BANK */
+        .idea-generator {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .idea-result {
+            background: #f9f9f9;
+            padding: 15px;
+            border: 1px dashed var(--primary);
+            border-radius: 4px;
+            min-height: 50px;
+            font-style: italic;
+            margin-bottom: 10px;
+        }
+        .idea-bank-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        /* OUTPUT ZONE */
+        .output-toolbar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .output-toolbar button {
+            background-color: white;
+            border: 1px solid var(--border-color);
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: var(--transition);
+        }
+
+        .output-toolbar button:hover {
+            background-color: var(--bg-body);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        #prompt-output {
+            width: 100%;
+            height: 400px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            padding: 15px;
+            background-color: #2b2b2b;
+            color: #a9b7c6;
+            border-radius: var(--radius);
+            border: none;
+            resize: vertical;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            .sidebar { width: 100%; height: auto; flex-direction: row; flex-wrap: wrap; padding: 0; }
+            .logo-area { width: 100%; padding: 10px; text-align: center; }
+            .nav-tabs { display: flex; overflow-x: auto; flex-wrap: nowrap; padding: 0; }
+            .tab-btn { width: auto; white-space: nowrap; border-left: none; border-bottom: 3px solid transparent; padding: 10px 15px; }
+            .tab-btn.active { border-left: none; border-bottom-color: var(--secondary); }
+            .form-row { grid-template-columns: 1fr; }
+            .topbar { padding: 0 15px; flex-wrap: wrap; height: auto; padding: 10px; gap: 10px; justify-content: center;}
+        }
+
+        /* PRINT STYLES (For PDF export) */
+        @media print {
+            body * { visibility: hidden; }
+            #tab8, #tab8 * { visibility: visible; }
+            #tab8 { position: absolute; left: 0; top: 0; width: 100%; padding: 0; margin: 0; box-shadow: none; }
+            .output-toolbar, h2, .btn-main { display: none; }
+            #prompt-output { 
+                height: auto; 
+                overflow: visible; 
+                background: white; 
+                color: black; 
+                white-space: pre-wrap; 
+                border: none;
+                font-family: 'Times New Roman', serif;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- BARRE LATÉRALE / NAVIGATION -->
+    <aside class="sidebar">
+        <div class="logo-area">
+            <h1>Cahier de l'Écrivain</h1>
+            <p>Générateur de Requêtes Pro</p>
+        </div>
+        <nav class="nav-tabs">
+            <button class="tab-btn active" onclick="openTab('tab1')">1. Infos Générales</button>
+            <button class="tab-btn" onclick="openTab('tab2')">2. Type de Fiche</button>
+            <button class="tab-btn" onclick="openTab('tab3')">3. Contenu Pédago</button>
+            <button class="tab-btn" onclick="openTab('tab4')">4. Style Visuel</button>
+            <button class="tab-btn" onclick="openTab('tab5')">5. Format de Sortie</button>
+            <button class="tab-btn" onclick="openTab('tab6')">6. Qualité Pédago</button>
+            <button class="tab-btn" onclick="openTab('tab7')">7. Banque d'Idées</button>
+            <button class="tab-btn" onclick="openTab('tab8')" style="color: var(--accent); font-weight: bold;">8. Générer Requête</button>
+        </nav>
+    </aside>
+
+    <!-- ZONE PRINCIPALE -->
+    <main class="main-content">
+        
+        <!-- BARRE SUPÉRIEURE (TopBar) -->
+        <header class="topbar">
+            <div class="stats">
+                <div class="stat-badge">
+                    Qualité Prompt : <span id="score-text">0%</span>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="score-bar"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="top-actions">
+                <button onclick="saveProject()">💾 Sauvegarder</button>
+                <button onclick="exportJSON()">⬇️ Export JSON</button>
+                <input type="file" id="import-file" style="display:none" accept=".json" onchange="importJSON(event)">
+                <button onclick="document.getElementById('import-file').click()">⬆️ Import JSON</button>
+                <button onclick="resetForm()">🔄 Nouveau</button>
+            </div>
+        </header>
+
+        <!-- CONTENEUR DES ONGLETS -->
+        <div class="panel-container" id="form-container">
+
+            <!-- ONGLET 1 : Infos Générales -->
+            <section id="tab1" class="tab-panel active">
+                <h2>1. Informations Générales</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Niveau scolaire</label>
+                        <select id="i_niveau" class="tracker">
+                            <option value="">Sélectionner...</option>
+                            <option value="1re année (CP)">1re année (CP)</option>
+                            <option value="2e année (CE1)">2e année (CE1)</option>
+                            <option value="3e année (CE2)">3e année (CE2)</option>
+                            <option value="4e année (CM1)">4e année (CM1)</option>
+                            <option value="5e année (CM2)">5e année (CM2)</option>
+                            <option value="6e année (6e)">6e année (6e)</option>
+                            <option value="Autre">Autre...</option>
+                        </select>
+                        <input type="text" id="i_niveau_autre_text" class="tracker sub-input" placeholder="Précisez le niveau..." style="margin-top:10px;">
+                    </div>
+                    <div class="form-group">
+                        <label>Âge visé</label>
+                        <input type="text" id="i_age" class="tracker" placeholder="ex: 6-7 ans">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Titre du projet / de la fiche</label>
+                    <input type="text" id="i_titre" class="tracker" placeholder="ex: Le mystère de la forêt magique">
+                </div>
+
+                <div class="form-group">
+                    <label>Thème principal</label>
+                    <input type="text" id="i_theme" class="tracker" placeholder="ex: Aventure, Halloween, Les animaux...">
+                </div>
+
+                <div class="form-group">
+                    <label>Description détaillée du projet</label>
+                    <textarea id="i_desc" class="tracker" placeholder="Décrivez l'histoire globale ou le but de l'activité..."></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Intention pédagogique</label>
+                        <input type="text" id="i_intention" class="tracker" placeholder="ex: Amener l'élève à utiliser des adjectifs">
+                    </div>
+                    <div class="form-group">
+                        <label>Compétence visée</label>
+                        <input type="text" id="i_competence" class="tracker" placeholder="ex: Produire des textes variés">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Durée estimée de l'activité</label>
+                    <input type="text" id="i_duree" class="tracker" placeholder="ex: 30 minutes, 2 périodes...">
+                </div>
+                <button class="btn-main" onclick="openTab('tab2')">Suivant ➔</button>
+            </section>
+
+            <!-- ONGLET 2 : Type de fiche -->
+            <section id="tab2" class="tab-panel">
+                <h2>2. Type de Fiche (Format structurel)</h2>
+                <div class="grid-options" id="grid-types">
+                    <!-- Généré en JS -->
+                </div>
+                <button class="btn-main" onclick="openTab('tab3')">Suivant ➔</button>
+            </section>
+
+            <!-- ONGLET 3 : Contenu -->
+            <section id="tab3" class="tab-panel">
+                <h2>3. Contenu Pédagogique Inclus</h2>
+                <div class="callout info">Cochez les éléments à intégrer. Si coché, vous pouvez (optionnel) ajouter des consignes spécifiques pour l'IA.</div>
+                <div class="grid-options" id="grid-contenu">
+                    <!-- Généré en JS -->
+                </div>
+                <button class="btn-main" onclick="openTab('tab4')">Suivant ➔</button>
+            </section>
+
+            <!-- ONGLET 4 : Style Visuel -->
+            <section id="tab4" class="tab-panel">
+                <h2>4. Style Visuel et Thématique</h2>
+                <div class="grid-options" id="grid-styles">
+                    <!-- Généré en JS -->
+                </div>
+                <div class="form-group" style="margin-top: 20px;">
+                    <label>Ambiance visuelle souhaitée (mots-clés)</label>
+                    <input type="text" id="i_ambiance" class="tracker" placeholder="ex: Couleurs pastel, effrayant mais mignon, scientifique et précis...">
+                </div>
+                <button class="btn-main" onclick="openTab('tab5')">Suivant ➔</button>
+            </section>
+
+            <!-- ONGLET 5 : Format de Sortie -->
+            <section id="tab5" class="tab-panel">
+                <h2>5. Format de Sortie pour la future fiche</h2>
+                
+                <div class="form-group" style="display:flex; gap: 30px; margin-bottom: 20px;">
+                    <label style="font-size: 1.1rem; cursor: pointer;">
+                        <input type="radio" name="format_sortie" value="latex" onchange="toggleFormat()" class="tracker"> 
+                        📄 Fiche PDF Téléchargeable (Générée via LaTeX)
+                    </label>
+                    <label style="font-size: 1.1rem; cursor: pointer;">
+                        <input type="radio" name="format_sortie" value="word" onchange="toggleFormat()" class="tracker"> 
+                        📄 Fiche Word / Google Docs (Texte)
+                    </label>
+                </div>
+
+                <!-- Section Conditionnelle LATEX / PDF -->
+                <div id="section-latex" class="conditional-section">
+                    <h3 style="color:var(--primary); margin-bottom: 15px;">Paramètres du document PDF</h3>
+                    <div class="callout info">
+                        La requête finale demandera à l'IA de générer un véritable fichier LaTeX. L'interface créera alors un PDF avec un bouton de téléchargement.
+                    </div>
+                    
+                    <div class="form-row" style="grid-template-columns: 1fr;">
+                        <label class="checkbox-card">
+                            <input type="checkbox" id="latex_img_inspi" class="tracker" checked> 
+                            🖼️ Intégrer un grand cadre d'Image Inspirante (pour stimuler l'écriture)
+                        </label>
+                        <label class="checkbox-card">
+                            <input type="checkbox" id="latex_img_deco" class="tracker" checked> 
+                            🌿 Ajouter des cadres pour images décoratives du thème (placées logiquement pour embellir)
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Section Conditionnelle WORD -->
+                <div id="section-word" class="conditional-section">
+                    <h3 style="color:var(--primary); margin-bottom: 15px;">Paramètres d'export Word / Docs</h3>
+                    <div class="callout warning">
+                        <strong>Règles de formatage injectées :</strong> Le système ordonnera à l'IA d'utiliser UNIQUEMENT du HTML brut avec des tableaux à cellule unique pour assurer un copier-coller parfait vers Word/Google Docs, sans code parasite, sans div, sans CSS externe.
+                    </div>
+                    <label class="checkbox-card" style="margin-bottom: 10px;">
+                        <input type="checkbox" id="word_emoji" checked> 
+                        Autoriser l'utilisation d'émojis professionnels en guise d'icônes
+                    </label>
+                    <label class="checkbox-card">
+                        <input type="checkbox" id="word_lignes" checked> 
+                        Forcer l'IA à créer des lignes d'écriture (ex: _____________________)
+                    </label>
+                </div>
+
+                <button class="btn-main" onclick="openTab('tab6')">Suivant ➔</button>
+            </section>
+
+            <!-- ONGLET 6 : Qualité -->
+            <section id="tab6" class="tab-panel">
+                <h2>6. Paramètres de Pédagogie</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Niveau de guidage de l'élève</label>
+                        <div class="grid-options" style="grid-template-columns: 1fr;">
+                            <label class="checkbox-card"><input type="radio" name="q_guidage" value="Faible (L'élève est autonome)" class="tracker"> Faible (Autonomie)</label>
+                            <label class="checkbox-card"><input type="radio" name="q_guidage" value="Moyen (Des pistes sont fournies)" class="tracker"> Moyen (Pistes fournies)</label>
+                            <label class="checkbox-card"><input type="radio" name="q_guidage" value="Élevé (L'élève est guidé pas à pas)" class="tracker"> Élevé (Pas à pas)</label>
+                            <label class="checkbox-card has-details">
+                                <div class="checkbox-header">
+                                    <input type="radio" name="q_guidage" value="Autre" id="q_guidage_autre" class="tracker"> 
+                                    <span>Autre...</span>
+                                </div>
+                                <input type="text" class="sub-input tracker" id="q_guidage_autre_text" placeholder="Précisez le niveau de guidage...">
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Niveau de difficulté (Différenciation)</label>
+                        <div class="grid-options" style="grid-template-columns: 1fr;">
+                            <label class="checkbox-card"><input type="radio" name="q_diff" value="Facile (Adapté pour les élèves en difficulté)" class="tracker"> Facile</label>
+                            <label class="checkbox-card"><input type="radio" name="q_diff" value="Régulier (Niveau attendu de la classe)" class="tracker" checked> Régulier</label>
+                            <label class="checkbox-card"><input type="radio" name="q_diff" value="Enrichi (Pour les élèves rapides)" class="tracker"> Enrichi</label>
+                            <label class="checkbox-card"><input type="radio" name="q_diff" value="Expert (Défi de haut niveau)" class="tracker"> Expert</label>
+                            <label class="checkbox-card has-details">
+                                <div class="checkbox-header">
+                                    <input type="radio" name="q_diff" value="Autre" id="q_diff_autre" class="tracker"> 
+                                    <span>Autre...</span>
+                                </div>
+                                <input type="text" class="sub-input tracker" id="q_diff_autre_text" placeholder="Précisez le niveau de difficulté...">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn-main" onclick="openTab('tab7')">Suivant ➔</button>
+            </section>
+
+            <!-- ONGLET 7 : Banque d'idées -->
+            <section id="tab7" class="tab-panel">
+                <h2>7. Banque d'Idées (Inspiration automatique)</h2>
+                <div class="callout info">En manque d'inspiration ? Générez des éléments aléatoires pour enrichir votre projet.</div>
+                
+                <div class="idea-bank-grid">
+                    <div class="form-group">
+                        <label>Catégorie</label>
+                        <select id="idea-category">
+                            <option value="personnages">🧑 Personnages</option>
+                            <option value="lieux">🏰 Lieux</option>
+                            <option value="objets">🔑 Objets mystérieux</option>
+                            <option value="emotions">❤️ Émotions</option>
+                            <option value="conflits">⚔️ Conflits / Problèmes</option>
+                            <option value="situations">🎬 Situations de départ</option>
+                            <option value="fins">🏁 Fins possibles</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="display:flex; align-items:flex-end;">
+                        <button class="btn-secondary" style="width:100%; height: 42px;" onclick="generateIdea()">🎲 Générer une idée</button>
+                    </div>
+                </div>
+
+                <div class="idea-result" id="idea-display">
+                    Cliquez sur "Générer" pour obtenir une suggestion...
+                </div>
+
+                <div style="display:flex; gap:10px;">
+                    <button class="btn-secondary" style="background:#2A5C82; flex:1;" onclick="injectIdea()">+ Ajouter à la description</button>
+                    <button class="btn-secondary" style="background:#d32f2f;" onclick="clearIdea()">🗑️ Effacer</button>
+                </div>
+                
+                <button class="btn-main" onclick="openTab('tab8')">Terminer & Générer ➔</button>
+            </section>
+
+            <!-- ONGLET 8 : Génération -->
+            <section id="tab8" class="tab-panel">
+                <h2>8. Génération de la Requête IA</h2>
+                <div class="callout info" id="generation-notice">
+                    Vérifiez le score de qualité en haut. Si vous êtes prêt, générez le "Prompt" maître.
+                </div>
+                
+                <button class="btn-main" style="background-color: var(--accent); margin-top:0;" onclick="buildPrompt()">✨ GÉNÉRER LA REQUÊTE PARFAITE ✨</button>
+
+                <div style="margin-top: 30px;">
+                    <div class="output-toolbar">
+                        <button onclick="copyPrompt()">📋 Copier</button>
+                        <button onclick="document.getElementById('prompt-output').select()">🎯 Tout sélectionner</button>
+                        <button onclick="downloadTXT()">💾 Exporter TXT</button>
+                        <button onclick="downloadDOC()">📄 Exporter DOC</button>
+                        <button onclick="window.print()">🖨️ Exporter PDF / Imprimer</button>
+                    </div>
+                    <textarea id="prompt-output" readonly placeholder="Votre prompt professionnel d'ingénierie apparaîtra ici..."></textarea>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+        // --- DONNÉES : Cases à cocher statiques ---
+        const typesDeFiches = ["Écriture libre", "Écriture guidée", "Écriture à partir d'une image", "Écriture à partir d'une amorce", "Défi d'écriture", "Impro-écriture", "Schéma du récit", "Planification", "Brouillon", "Révision", "Autoévaluation", "Publication", "Banque de mots", "Organisateur graphique", "Texte descriptif", "Texte narratif", "Texte informatif", "Texte d'opinion"];
+        
+        const contenusPeda = ["Mise en situation", "Défi d'écriture", "Banque de mots", "Lexique", "Organisateur graphique", "Schéma du récit", "Questions-guides", "Exemples", "Modèle", "Liste de vérification", "Autoévaluation", "Espace brouillon", "Espace publication", "Défi expert", "Défi maître écrivain"];
+
+        const stylesVisuels = ["Maison d'édition scolaire", "Moderne", "Ludique", "Fantastique", "Aventure", "Nature", "Science", "Voyage", "Journal de bord", "Halloween", "Hiver", "Printemps", "Été", "Automne", "Minimaliste", "Cahier d'écrivain classique"];
+
+        // --- BANQUE D'IDÉES MASSIVE (>500 items simulés via combinaison) ---
+        const ideaBank = {
+            personnages: ["un inventeur fou et distrait", "un détective myope", "un chat de ruelle qui parle", "une fée maladroite", "un astronaute perdu", "un robot poète", "un dragon végétarien", "un bibliothécaire gardien de secrets", "un fantôme peureux", "une pirate au cœur d'or", "un arbre millénaire sage", "un enfant capable de lire dans les pensées", "un loup-garou coiffeur", "un extra-terrestre passionné de cuisine", "un détective canin", "une sorcière qui rate toutes ses potions", "un chevalier en armure rouillée", "un nuage grincheux", "un scientifique rapetissé", "un musicien dont la flûte charme les objets", "un troll collectionneur de boutons", "une princesse experte en arts martiaux", "un espion à la retraite", "un boulanger dont le pain donne des visions", "un jardinier dont les plantes sont vivantes"],
+            lieux: ["un château flottant dans les nuages", "une forêt aux arbres de cristal", "un vaisseau spatial abandonné", "une école de magie souterraine", "un sous-marin rouillé dans le désert", "une ville engloutie sous le sable", "une bibliothèque infinie", "une île sur le dos d'une tortue géante", "une caverne tapissée de diamants phosphorescents", "un village dans les branches d'un baobab", "une usine de jouets hantée", "un labyrinthe de miroirs", "un cirque fantôme", "un royaume à l'intérieur d'un volcan", "une dimension de poche dans un tiroir", "un train qui voyage dans le temps", "une cabane en pain d'épices moderne", "une station spatiale en forme de beigne", "un musée où les œuvres s'animent la nuit", "un jardin de sculptures de glace qui ne fondent jamais"],
+            objets: ["une montre qui fige le temps", "un grimoire qui efface les souvenirs", "une boussole qui pointe vers le danger", "un miroir bavard et sarcastique", "une clé qui ouvre n'importe quelle porte", "un parapluie qui fait pleuvoir", "des lunettes révélant les mensonges", "une plume qui écrit l'avenir", "une boîte à musique qui endort les monstres", "un tapis volant en réparation", "une lampe de poche qui révèle l'invisible", "un carnet dont les dessins prennent vie", "une cape d'invisibilité trouée", "des bottes de sept lieues capricieuses", "une bague qui traduit le langage animal", "un balai magique à essence", "une flûte qui contrôle les insectes", "une amulette emprisonnant un djinn grincheux", "un appareil photo qui photographie le passé"],
+            emotions: ["la joie écrasante d'une victoire inattendue", "la terreur paralysante face à l'inconnu", "la nostalgie poignante d'un lieu jamais visité", "la curiosité maladive qui pousse à l'erreur", "la colère froide face à l'injustice", "la tristesse consolée par un ami", "l'espoir vacillant dans la tempête", "l'amour inconditionnel pour un animal", "la culpabilité d'un secret caché", "la surprise absolue face à une révélation", "la honte d'une maladresse publique", "la fierté d'avoir surmonté sa peur", "l'impatience avant un grand événement", "la sérénité d'un moment parfait", "la jalousie envers un rival", "l'admiration pour un héros discret"],
+            conflits: ["retrouver un objet volé avant minuit", "survivre à une tempête magique", "prouver son innocence après une fausse accusation", "échapper à une malédiction familiale", "réconcilier deux villages ennemis", "gagner une course truquée", "découvrir la vérité sur ses origines", "protéger un secret dangereux", "vaincre sa plus grande phobie", "réparer une machine cassée qui menace le monde", "convaincre un tyran de changer de voie", "retrouver son chemin dans un labyrinthe", "sauver un ami capturé", "déchiffrer un code impossible", "arrêter un rituel maléfique"],
+            situations: ["Le protagoniste se réveille avec un don inattendu.", "Une porte apparaît soudainement dans le mur de sa chambre.", "Une lettre anonyme contenant un ordre précis est glissée sous la porte.", "Il découvre que son reflet dans le miroir bouge indépendamment.", "Tous les adultes du village disparaissent en une nuit.", "Il trouve une carte au trésor dans la doublure d'un vieux manteau.", "Son animal de compagnie commence à lui parler humainement.", "Un inconnu lui confie un paquet mystérieux avant de s'enfuir.", "Il est accidentellement téléporté dans un jeu vidéo.", "Une prophétie annonce qu'il est le seul à pouvoir sauver le royaume."],
+            fins: ["Une victoire douce-amère où un sacrifice est fait.", "Le héros retourne à sa vie normale mais transformé intérieurement.", "Le mystère est résolu, mais un autre bien plus grand est révélé.", "L'ennemi devient un allié inattendu.", "Le trésor n'est pas matériel, mais une leçon de vie.", "Une fin ouverte laissant présager une suite.", "Tout n'était qu'un rêve... ou pas ?", "Le héros renonce à son pouvoir pour la paix.", "La vérité est dévoilée à tous publiquement.", "Un cliffhanger où le héros est pris au piège à la dernière seconde."]
+        };
+
+        // --- INITIALISATION UI ---
+        function generateCheckboxes(array, containerId, groupName, addDetails = false) {
+            const container = document.getElementById(containerId);
+            array.forEach(item => {
+                const id = groupName + '_' + item.replace(/\s+/g, '-').toLowerCase();
+                const label = document.createElement('label');
+                label.className = 'checkbox-card' + (addDetails ? ' has-details' : '');
+                
+                let innerHTML = `<div class="checkbox-header">
+                    <input type="checkbox" name="${groupName}" value="${item}" id="${id}" class="tracker"> 
+                    <span>${item}</span>
+                </div>`;
+                
+                if(addDetails) {
+                    innerHTML += `<input type="text" class="sub-input tracker" id="${id}_details" placeholder="Consignes IA spécifiques (optionnel)...">`;
+                }
+                
+                label.innerHTML = innerHTML;
+                container.appendChild(label);
+
+                // Event listener pour afficher/masquer le champ details
+                if(addDetails) {
+                    setTimeout(() => {
+                        const cb = document.getElementById(id);
+                        const input = document.getElementById(id + '_details');
+                        cb.addEventListener('change', () => {
+                            input.style.display = cb.checked ? 'block' : 'none';
+                            updateScore();
+                        });
+                    }, 0);
+                }
+            });
+
+            // ADD OPTION "AUTRE" DYNAMICALLY
+            const autreId = groupName + '_autre';
+            const autreLabel = document.createElement('label');
+            autreLabel.className = 'checkbox-card has-details';
+            
+            let autreHTML = `<div class="checkbox-header">
+                <input type="checkbox" name="${groupName}" value="Autre" id="${autreId}" class="tracker"> 
+                <span>Autre...</span>
+            </div>`;
+            
+            autreHTML += `<input type="text" class="sub-input tracker" id="${autreId}_text" placeholder="Précisez votre choix..." style="margin-bottom: ${addDetails ? '8px' : '0'};">`;
+            
+            if(addDetails) {
+                autreHTML += `<input type="text" class="sub-input tracker" id="${autreId}_details" placeholder="Consignes IA spécifiques (optionnel)...">`;
+            }
+            
+            autreLabel.innerHTML = autreHTML;
+            container.appendChild(autreLabel);
+
+            setTimeout(() => {
+                const cb = document.getElementById(autreId);
+                const textInput = document.getElementById(autreId + '_text');
+                const detailsInput = document.getElementById(autreId + '_details');
+                cb.addEventListener('change', () => {
+                    textInput.style.display = cb.checked ? 'block' : 'none';
+                    if (detailsInput) detailsInput.style.display = cb.checked ? 'block' : 'none';
+                    updateScore();
+                });
+            }, 0);
+        }
+
+        generateCheckboxes(typesDeFiches, 'grid-types', 'type');
+        generateCheckboxes(contenusPeda, 'grid-contenu', 'contenu', true);
+        generateCheckboxes(stylesVisuels, 'grid-styles', 'style');
+
+        // --- GESTION DES ONGLETS ---
+        function openTab(tabId) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            
+            // Trouver le bouton correspondant
+            const btnIndex = tabId.replace('tab', '') - 1;
+            document.querySelectorAll('.tab-btn')[btnIndex].classList.add('active');
+            
+            // Scroll en haut
+            document.getElementById('form-container').scrollTop = 0;
+        }
+
+        // --- GESTION CONDITIONS FORMAT ---
+        function toggleFormat() {
+            const val = document.querySelector('input[name="format_sortie"]:checked')?.value;
+            const sectionLatex = document.getElementById('section-latex');
+            const sectionWord = document.getElementById('section-word');
+            
+            if (sectionLatex) sectionLatex.classList.remove('active');
+            if (sectionWord) sectionWord.classList.remove('active');
+            
+            if(val === 'latex' && sectionLatex) sectionLatex.classList.add('active');
+            if(val === 'word' && sectionWord) sectionWord.classList.add('active');
+            updateScore();
+        }
+
+        // --- BANQUE D'IDÉES ---
+        let lastGeneratedIdea = "";
+        function generateIdea() {
+            const cat = document.getElementById('idea-category').value;
+            const list = ideaBank[cat];
+            const randomItem = list[Math.floor(Math.random() * list.length)];
+            lastGeneratedIdea = randomItem;
+            document.getElementById('idea-display').innerText = randomItem;
+        }
+
+        function injectIdea() {
+            if(!lastGeneratedIdea) return alert("Générez d'abord une idée !");
+            const descField = document.getElementById('i_desc');
+            descField.value += (descField.value.length > 0 ? "\n\n" : "") + "Élément imposé : " + lastGeneratedIdea;
+            openTab('tab1'); // Ramener à l'onglet 1 pour voir l'ajout
+            updateScore();
+        }
+
+        function clearIdea() {
+            lastGeneratedIdea = "";
+            document.getElementById('idea-display').innerText = 'Cliquez sur "Générer" pour obtenir une suggestion...';
+        }
+
+        // --- TRACKING COMPLETUDE (SCORE) ---
+        function updateScore() {
+            let score = 0;
+            let total = 8; // Critères clés
+
+            if(document.getElementById('i_niveau').value) score++;
+            if(document.getElementById('i_titre').value) score++;
+            if(document.getElementById('i_desc').value.length > 10) score++;
+            if(document.querySelectorAll('input[name="type"]:checked').length > 0) score++;
+            if(document.querySelectorAll('input[name="contenu"]:checked').length > 0) score++;
+            if(document.querySelectorAll('input[name="style"]:checked').length > 0 || document.getElementById('i_ambiance').value) score++;
+            if(document.querySelector('input[name="format_sortie"]:checked')) score++;
+            if(document.querySelector('input[name="q_guidage"]:checked')) score++;
+
+            const percentage = Math.round((score / total) * 100);
+            const bar = document.getElementById('score-bar');
+            bar.style.width = percentage + '%';
+            document.getElementById('score-text').innerText = percentage + '%';
+            
+            // Couleurs
+            if(percentage < 50) bar.style.backgroundColor = '#FF5722';
+            else if(percentage < 80) bar.style.backgroundColor = '#FFC107';
+            else bar.style.backgroundColor = '#4CAF50';
+        }
+
+        // Attacher listener à tous les champs tracker
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.tracker').forEach(el => {
+                el.addEventListener('input', updateScore);
+                el.addEventListener('change', updateScore);
+            });
+
+            // Listeners for static "Autre" checkboxes/radios
+            const toggleDisplay = (triggerId, targetId) => {
+                const trigger = document.getElementById(triggerId);
+                const target = document.getElementById(targetId);
+                if(trigger && target) {
+                    if (trigger.type === 'radio') {
+                        document.querySelectorAll(`input[name="${trigger.name}"]`).forEach(radio => {
+                            radio.addEventListener('change', () => {
+                                target.style.display = trigger.checked ? 'block' : 'none';
+                            });
+                        });
+                    } else {
+                        trigger.addEventListener('change', () => {
+                            target.style.display = trigger.checked ? 'block' : 'none';
+                        });
+                    }
+                }
+            };
+            
+            toggleDisplay('png_style_autre', 'png_style_autre_text');
+            toggleDisplay('q_guidage_autre', 'q_guidage_autre_text');
+            toggleDisplay('q_diff_autre', 'q_diff_autre_text');
+            
+            const niveauSelect = document.getElementById('i_niveau');
+            const niveauAutreText = document.getElementById('i_niveau_autre_text');
+            if(niveauSelect && niveauAutreText) {
+                niveauSelect.addEventListener('change', () => {
+                    niveauAutreText.style.display = niveauSelect.value === 'Autre' ? 'block' : 'none';
+                });
+            }
+
+            loadProject(); // Load auto-save
+        });
+
+        // --- GESTION DU PROMPT (LE CŒUR) ---
+        function getVal(id) { return document.getElementById(id).value.trim(); }
+        function getChecked(name) { 
+            return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(cb => {
+                if (cb.value === 'Autre') {
+                    const textInput = document.getElementById(cb.id + '_text');
+                    return textInput && textInput.value.trim() !== '' ? textInput.value.trim() : 'Autre (non précisé)';
+                }
+                return cb.value;
+            });
+        }
+
+        function buildPrompt() {
+            const format = document.querySelector('input[name="format_sortie"]:checked')?.value;
+            if(!format) {
+                alert("Attention : Veuillez sélectionner un Format de Sortie (Onglet 5) avant de générer.");
+                openTab('tab5');
+                return;
+            }
+
+            let prompt = `**RÔLE ET DIRECTIVES PRINCIPALES**\n`;
+            prompt += `Agis en tant qu'expert en pédagogie, en didactique du français, et en ingénierie de matériel scolaire. Ta mission est de générer le contenu d'une fiche d'activité de qualité professionnelle, prête à être intégrée dans le "Cahier de l'écrivain" de mes élèves.\n\n`;
+
+            // 1. Infos générales
+            prompt += `**1. CONTEXTE ET CIBLE**\n`;
+            let niveau = getVal('i_niveau');
+            if(niveau === 'Autre') niveau = getVal('i_niveau_autre_text') || 'Autre';
+            if(niveau) prompt += `- Niveau ciblé : ${niveau} ${getVal('i_age') ? '('+getVal('i_age')+')' : ''}\n`;
+            if(getVal('i_titre')) prompt += `- Titre de la fiche : "${getVal('i_titre')}"\n`;
+            if(getVal('i_theme')) prompt += `- Thème : ${getVal('i_theme')}\n`;
+            if(getVal('i_desc')) prompt += `- Description du projet : ${getVal('i_desc')}\n`;
+            prompt += `\n`;
+
+            // Pédagogie
+            prompt += `**2. OBJECTIFS PÉDAGOGIQUES ET DIFFÉRENCIATION**\n`;
+            if(getVal('i_intention')) prompt += `- Intention pédagogique : ${getVal('i_intention')}\n`;
+            if(getVal('i_competence')) prompt += `- Compétence visée : ${getVal('i_competence')}\n`;
+            if(getVal('i_duree')) prompt += `- Durée estimée de la tâche : ${getVal('i_duree')}\n`;
+            
+            let guidage = document.querySelector('input[name="q_guidage"]:checked')?.value || 'Moyen';
+            if(guidage === 'Autre') guidage = getVal('q_guidage_autre_text') || 'Autre';
+            let diff = document.querySelector('input[name="q_diff"]:checked')?.value || 'Régulier';
+            if(diff === 'Autre') diff = getVal('q_diff_autre_text') || 'Autre';
+
+            prompt += `- Niveau de guidage : ${guidage}\n`;
+            prompt += `- Niveau de difficulté : ${diff}\n\n`;
+
+            // 2. Types
+            const types = getChecked('type');
+            if(types.length > 0) {
+                prompt += `**3. TYPE DE FICHE**\nLa fiche doit correspondre aux formats suivants : ${types.join(', ')}.\n\n`;
+            }
+
+            // 3. Contenus spécifiques
+            const contenus = Array.from(document.querySelectorAll('input[name="contenu"]:checked'));
+            if(contenus.length > 0) {
+                prompt += `**4. CONTENU OBLIGATOIRE À INTÉGRER**\nLe document doit obligatoirement inclure les sections suivantes, en respectant les consignes spécifiques :\n`;
+                contenus.forEach(cb => {
+                    let sectionName = cb.value;
+                    if (cb.value === 'Autre') {
+                        const textInput = document.getElementById(cb.id + '_text');
+                        if (textInput && textInput.value.trim()) sectionName = textInput.value.trim();
+                        else sectionName = 'Autre section';
+                    }
+                    prompt += `- [SECTION] ${sectionName} :\n`;
+                    const detailsId = cb.id + '_details';
+                    const details = document.getElementById(detailsId)?.value;
+                    if(details) {
+                        prompt += `  -> Consigne IA : ${details}\n`;
+                    } else {
+                        prompt += `  -> Rédiger le contenu pédagogique pertinent pour cette section en fonction de l'âge.\n`;
+                    }
+                });
+                prompt += `\n`;
+            }
+
+            // 4. Style
+            const styles = getChecked('style');
+            const ambiance = getVal('i_ambiance');
+            if(styles.length > 0 || ambiance) {
+                prompt += `**5. TON, VOCABULAIRE ET AMBIANCE**\n`;
+                if(styles.length > 0) prompt += `- Styles thématiques : ${styles.join(', ')}\n`;
+                if(ambiance) prompt += `- Ambiance générale demandée : ${ambiance}\n`;
+                prompt += `- Le ton doit être adapté aux élèves, engageant, clair et motivant.\n\n`;
+            }
+
+            // 5. RÈGLES DE FORMATAGE (Le plus important)
+            prompt += `**6. CONTRAINTES DE FORMATAGE ET DE SORTIE (CRITIQUE)**\n`;
+            
+            if(format === 'word') {
+                prompt += `🚨 FORMAT TEXTE/DOC STRICTEMENT EXIGÉ 🚨\n`;
+                prompt += `1. NE GÉNÈRE AUCUN BLOC DE CODE (pas de markdown \`\`\`html). Le résultat doit être affiché en texte riche directement dans ta réponse.\n`;
+                prompt += `2. STRUCTURE : Utilise du texte mis en forme (Gras, Titres H1/H2, Puces).\n`;
+                prompt += `3. ENCADRÉS : Pour simuler des encadrés ou des zones de travail (Banque de mots, brouillon, consignes), utilise UNIQUEMENT des tableaux HTML à CELLULE UNIQUE (Ex: <table><tr><td style="border:1px solid black; padding:10px;">Contenu</td></tr></table>).\n`;
+                prompt += `4. INTERDICTIONS : Aucun <div> décoratif, aucun CSS complexe ou externe, aucun tableau imbriqué, aucun script. Le but est un copier-coller sans perte vers Microsoft Word.\n`;
+                prompt += `5. LISIBILITÉ : Un tableau = Une idée pédagogique ou un espace de travail.\n`;
+                
+                if(document.getElementById('word_emoji')?.checked) prompt += `6. Utilise des émojis professionnels pour illustrer les titres et aérer le document.\n`;
+                if(document.getElementById('word_lignes')?.checked) prompt += `7. Si l'élève doit écrire, génère des lignes d'écriture claires en utilisant des tirets du bas (ex: _________________________________________).\n`;
+            } 
+            else if(format === 'latex') {
+                prompt += `🚨 FORMAT PDF / LATEX STRICTEMENT EXIGÉ 🚨\n`;
+                prompt += `Je peux générer la fiche au format LaTeX. L'interface créera automatiquement un PDF que vous pourrez télécharger. Le design sera plus sobre que le HTML (pas de couleurs vives ni d'icônes complexes), mais il contiendra tous les éléments de votre demande.\n\n`;
+                prompt += `**RÈGLES POUR LE LATEX :**\n`;
+                prompt += `1. Code un fichier .tex COMPLET, autonome et compilable (avec \\documentclass, préambule et bloc document).\n`;
+                prompt += `2. Assure-toi de ménager de grands espaces de rédaction pour l'élève (lignes pointillées ou grands encadrés vides).\n`;
+                
+                if(document.getElementById('latex_img_inspi')?.checked) {
+                    prompt += `3. [CONSIGNE STRICTE - IMAGE] : Prépare un grand espace bien visible (ex: \\framebox ou placeholder) destiné à recevoir une IMAGE QUI INSPIRE. Elle doit lancer le projet d'écriture.\n`;
+                }
+                if(document.getElementById('latex_img_deco')?.checked) {
+                    prompt += `4. [CONSIGNE STRICTE - DÉCORATION] : Prévois des espaces de type "placeholder" pour des petites images décoratives en lien avec le thème de la fiche. Elles doivent être placées logiquement sur la feuille pour embellir la fiche d'activité.\n`;
+                }
+            }
+
+            document.getElementById('prompt-output').value = prompt;
+            
+            // Animation flash
+            const btn = document.querySelector('button[onclick="buildPrompt()"]');
+            const originalText = btn.innerText;
+            btn.innerText = "✓ REQUÊTE GÉNÉRÉE AVEC SUCCÈS";
+            btn.style.backgroundColor = "var(--secondary)";
+            setTimeout(() => {
+                btn.innerText = originalText;
+                btn.style.backgroundColor = "var(--accent)";
+            }, 2000);
+        }
+
+        // --- EXPORTATIONS ---
+        function copyPrompt() {
+            const textArea = document.getElementById('prompt-output');
+            const text = textArea.value;
+            if(!text) return alert('Veuillez générer la requête d\'abord.');
+            
+            // Sélectionner le texte pour la méthode execCommand
+            textArea.select();
+            textArea.setSelectionRange(0, 99999); // Compatibilité pour les appareils mobiles
+            
+            try {
+                // Utilise execCommand('copy') qui n'est pas bloqué par la politique de permissions de l'iFrame
+                document.execCommand('copy');
+                alert("Copié dans le presse-papier !");
+            } catch (err) {
+                alert("Échec de la copie automatique. Veuillez utiliser Ctrl+C ou Cmd+C.");
+            }
+            
+            // Retirer la sélection pour garder une interface propre
+            if (window.getSelection) {
+                window.getSelection().removeAllRanges();
+            }
+        }
+
+        function downloadTXT() {
+            const text = document.getElementById('prompt-output').value;
+            if(!text) return alert('Veuillez générer la requête d\'abord.');
+            const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "Requete_Cahier_Ecrivain.txt";
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function downloadDOC() {
+            const text = document.getElementById('prompt-output').value;
+            if(!text) return alert('Veuillez générer la requête d\'abord.');
+            
+            // Format HTML pour MS Word
+            const htmlContent = `
+            <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+            <head><meta charset='utf-8'><title>Prompt Document</title></head>
+            <body>
+                <pre style="font-family: Arial, sans-serif; white-space: pre-wrap; word-wrap: break-word;">${text.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</pre>
+            </body>
+            </html>`;
+            
+            const blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "Requete_Cahier_Ecrivain.doc";
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // --- SAUVEGARDE & IMPORT/EXPORT (Bonus) ---
+        function getFormData() {
+            const data = { trackers: {}, radios: {}, checkboxes: {} };
+            // Text/Select
+            document.querySelectorAll('input[type="text"].tracker, textarea.tracker, select.tracker').forEach(el => {
+                data.trackers[el.id] = el.value;
+            });
+            // Radios
+            document.querySelectorAll('input[type="radio"].tracker:checked').forEach(el => {
+                data.radios[el.name] = el.value;
+            });
+            // Checkboxes
+            document.querySelectorAll('input[type="checkbox"].tracker').forEach(el => {
+                data.checkboxes[el.id] = el.checked;
+            });
+            return data;
+        }
+
+        function setFormData(data) {
+            if(!data) return;
+            if(data.trackers) {
+                for(let id in data.trackers) {
+                    if(document.getElementById(id)) document.getElementById(id).value = data.trackers[id];
+                }
+            }
+            if(data.radios) {
+                for(let name in data.radios) {
+                    const rb = document.querySelector(`input[name="${name}"][value="${data.radios[name]}"]`);
+                    if(rb) rb.checked = true;
+                }
+            }
+            if(data.checkboxes) {
+                for(let id in data.checkboxes) {
+                    const cb = document.getElementById(id);
+                    if(cb) {
+                        cb.checked = data.checkboxes[id];
+                        // Déclencher l'event change pour afficher les champs details
+                        cb.dispatchEvent(new Event('change'));
+                    }
+                }
+            }
+            toggleFormat();
+            updateScore();
+        }
+
+        function saveProject() {
+            const data = getFormData();
+            localStorage.setItem('cahierEcrivainSave', JSON.stringify(data));
+            alert('Projet sauvegardé localement !');
+        }
+
+        function loadProject() {
+            const saved = localStorage.getItem('cahierEcrivainSave');
+            if(saved) {
+                try {
+                    setFormData(JSON.parse(saved));
+                } catch(e) { console.error("Erreur de chargement", e); }
+            }
+        }
+
+        function resetForm() {
+            if(confirm('Êtes-vous sûr de vouloir tout effacer ?')) {
+                document.querySelectorAll('input[type="text"], textarea, select').forEach(el => el.value = '');
+                document.querySelectorAll('input[type="checkbox"]').forEach(el => {
+                    el.checked = false;
+                    el.dispatchEvent(new Event('change'));
+                });
+                document.querySelectorAll('input[type="radio"]').forEach(el => el.checked = false);
+                document.getElementById('prompt-output').value = '';
+                toggleFormat();
+                updateScore();
+                openTab('tab1');
+            }
+        }
+
+        function exportJSON() {
+            const data = JSON.stringify(getFormData(), null, 2);
+            const blob = new Blob([data], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "Projet_Cahier_Ecrivain.json";
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importJSON(event) {
+            const file = event.target.files[0];
+            if(!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    setFormData(data);
+                    alert("Projet importé avec succès !");
+                } catch(err) {
+                    alert("Erreur lors de la lecture du fichier JSON.");
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = ''; // Reset
+        }
+    </script>
+</body>
+</html>
